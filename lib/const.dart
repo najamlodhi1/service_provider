@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 class FoodItems {
   String name, imageUrl;
 
@@ -49,3 +51,16 @@ List<Restaurants> restaurantList = [
           "https://2rdnmg1qbg403gumla1v9i2h-wpengine.netdna-ssl.com/wp-content/uploads/sites/3/2016/05/worstSnacks-527905022-770x533-1-745x490.jpg"),
 
 ];
+
+
+const Color primaryColor = Color(0xFF006491);
+const Color textColorLightTheme = Color(0xFF0D0D0E);
+
+const Color secondaryColor80LightTheme = Color(0xFF202225);
+const Color secondaryColor60LightTheme = Color(0xFF313336);
+const Color secondaryColor40LightTheme = Color(0xFF585858);
+const Color secondaryColor20LightTheme = Color(0xFF787F84);
+const Color secondaryColor10LightTheme = Color(0xFFEEEEEE);
+const Color secondaryColor5LightTheme = Color(0xFFF8F8F8);
+
+const defaultPadding = 10.0;
