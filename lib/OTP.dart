@@ -57,6 +57,7 @@ class _OTPScreenState extends State<OTPScreen> {
 
   @override
   Widget build(BuildContext context) {
+    print("_verificationCode$_verificationCode");
     final defaultPinTheme = PinTheme(
       width: 56,
       height: 56,

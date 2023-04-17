@@ -1,4 +1,5 @@
 import 'package:card_swiper/card_swiper.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:service_provider/models/spotlight_best_top_food.dart';
 import 'package:service_provider/utils/app_colors.dart';
@@ -17,12 +18,42 @@ import '../../../../models/restaurant_detail.dart';
 import 'package:service_provider/constant.dart';
 
 ScrollController listScrollController = ScrollController();
+List<String> childCategoryImageList = [];
 
-class MeatScreen extends StatelessWidget {
+
+class MeatScreen extends StatefulWidget {
   const MeatScreen({Key key}) : super(key: key);
 
   @override
+  State<MeatScreen> createState() => _MeatScreenState();
+}
+
+class _MeatScreenState extends State<MeatScreen> {
+
+
+  @override
+  void initState() {
+
+    super.initState();
+    _fetchbannerImageList123();
+
+  }
+  void _fetchbannerImageList123() async {
+    await FirebaseFirestore.instance.collection('child_category').get().then((value) {
+      setState(() {
+        childCategoryImageList = List.generate(value.size, (index) {
+          return value.docs[index].data()['slider'].toString();
+        });
+      });
+      // all.add(images);
+    }, onError: (err) {
+      print(err);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    print("childCategoryImageList${childCategoryImageList.length}");
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -139,12 +170,14 @@ class _SearchView extends StatelessWidget {
 }
 
 class _MeatOfferBannerView extends StatelessWidget {
-  final List<String> images = [
-    'assets/banner1.jpeg',
-    'assets/banner2.jpeg',
-    'assets/banner1.jpeg',
-    'assets/banner2.jpeg',
-  ];
+  
+  // final List<String> images = [
+  //   'assets/banner1.jpeg',
+  //   'assets/banner2.jpeg',
+  //   'assets/banner1.jpeg',
+  //   'assets/banner2.jpeg',
+  // ];
+  
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -158,9 +191,10 @@ class _MeatOfferBannerView extends StatelessWidget {
         duration: 500,
         itemWidth: double.infinity,
         pagination: const SwiperPagination(),
-        itemCount: images.length,
-        itemBuilder: (BuildContext context, int index) => Image.asset(
-          images[index],
+        itemCount: childCategoryImageList.length,
+        itemBuilder: (BuildContext context, int index) =>
+            Image.network(
+              childCategoryImageList[index],
           fit: BoxFit.fill,
         ),
         autoplay: true,

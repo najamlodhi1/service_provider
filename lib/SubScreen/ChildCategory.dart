@@ -55,9 +55,9 @@ class _VerticalSplitViewState extends State<ChildCategory> {
           children: <Widget>[
             SizedBox(
               width: MediaQuery.of(context).size.width *0.25 -5,
+              height: MediaQuery.of(context).size.height,
               child: Container(
                 color: Colors.white,
-
                 child: StreamBuilder<QuerySnapshot>(
                     stream: FirebaseFirestore.instance
                         .collection("child_category")

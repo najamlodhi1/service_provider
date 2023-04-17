@@ -3,21 +3,16 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_google_places_sdk/flutter_google_places_sdk.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:service_provider/components/NetworkUtils.dart';
-import 'package:service_provider/components/place_auto_complate_response.dart';
 import 'package:service_provider/const.dart';
 import 'package:uuid/uuid.dart';
-import 'package:video_player/video_player.dart';
-import 'package:flutter_svg/svg.dart';
+
 import '../DecideScreen.dart';
-import '../components/autocomplate_prediction.dart';
-import '../components/location_list_tile.dart';
 import 'ChildCategory.dart';
 
 const String kGoogleApiKey = "AIzaSyDuKH1jJnm33HtvgWoMy_qp5d3j-_U-xS8";
-
 
 class OrderScreen extends StatefulWidget {
   const OrderScreen({Key key}) : super(key: key);
@@ -28,6 +23,7 @@ class OrderScreen extends StatefulWidget {
 
 class _OrderScreenState extends State<OrderScreen> {
   FlutterGooglePlacesSdk _places;
+
   // VideoPlayerController _controller;
   final TextEditingController locationController = TextEditingController();
   final TextEditingController addressController = TextEditingController();
@@ -41,7 +37,6 @@ class _OrderScreenState extends State<OrderScreen> {
   String _zipCode = '';
   bool isLoading = false;
 
-
   var uuid = Uuid();
   String _sessionToken = '12345';
 
@@ -54,7 +49,6 @@ class _OrderScreenState extends State<OrderScreen> {
     "TakeAway",
     "Popular"
   ];
-
 
   double lat;
   double long;
@@ -78,9 +72,6 @@ class _OrderScreenState extends State<OrderScreen> {
 
   // List<AutocompletePrediction> placesPridiction = [];
 
-
-
-
   @override
   void initState() {
     super.initState();
@@ -94,12 +85,8 @@ class _OrderScreenState extends State<OrderScreen> {
     name.addListener(() {
       onChanged();
     });
-
-    _fetchbannerImageList();
-
     _fetchbannerImageList123();
   }
-
 
   void onChanged() {
     if (_sessionToken == null) {
@@ -111,6 +98,7 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   List<dynamic> placesList = [];
+
   void getSuggestion(String input) async {
     final result = await _places.findAutocompletePredictions(input);
     setState(() {
@@ -122,10 +110,10 @@ class _OrderScreenState extends State<OrderScreen> {
   Widget _buildPredictionItem(AutocompletePrediction item) {
     return InkWell(
       // onTap: () => _onItemClicked(item),
-      onTap: () {_onItemClicked(item);
-      Navigator.pop(context);
+      onTap: () {
+        _onItemClicked(item);
+        Navigator.pop(context);
       },
-
 
       child: Column(children: [
         Text(item.primaryText + ' - ' + item.secondaryText),
@@ -138,21 +126,22 @@ class _OrderScreenState extends State<OrderScreen> {
     locationController.text = item.primaryText;
     // name.text = item.primaryText;
   }
+  //
+  // void _fetchbannerImageList() async {
+  //   try {
+  //     CollectionReference _cat =
+  //         FirebaseFirestore.instance.collection("banner");
+  //     QuerySnapshot querySnapshot = await _cat.get();
+  //     bannerImages = querySnapshot.docs.map((doc) => doc.data()).toList();
+  //
+  //     for (var i = 0; i < bannerImages.length; i++) {
+  //       bannerImageList.add(bannerImages[i]['image']);
+  //     }
+  //   } catch (e) {
+  //     print(e);
+  //   }
+  // }
 
-  void _fetchbannerImageList() async {
-    try {
-      CollectionReference _cat =
-          FirebaseFirestore.instance.collection("banner");
-      QuerySnapshot querySnapshot = await _cat.get();
-      bannerImages = querySnapshot.docs.map((doc) => doc.data()).toList();
-
-      for (var i = 0; i < bannerImages.length; i++) {
-        bannerImageList.add(bannerImages[i]['image']);
-      }
-    } catch (e) {
-      print(e);
-    }
-  }
   void _fetchbannerImageList123() async {
     await FirebaseFirestore.instance.collection('banner').get().then((value) {
       setState(() {
@@ -165,6 +154,7 @@ class _OrderScreenState extends State<OrderScreen> {
       print(err);
     });
   }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -212,7 +202,7 @@ class _OrderScreenState extends State<OrderScreen> {
       "assets/banner2.jpeg",
       "assets/banner1.jpeg"
     ];
-    final List<Widget> imageSliders = bannerImageList
+    final List<Widget> imageSliders = all
         .map(
           (item) => Container(
             child: Column(
@@ -796,11 +786,19 @@ class _OrderScreenState extends State<OrderScreen> {
                 child: StreamBuilder<QuerySnapshot>(
                     stream: FirebaseFirestore.instance
                         .collection("category")
+                        .where('cities', arrayContains: locationController.text)
                         .snapshots(),
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
                         return const Text('Something went wrong');
-                      } else if (snapshot.hasData || snapshot.data != null) {
+                      } else if (snapshot.data.docs.isEmpty) {
+                        // Show a message if there are no documents matching the query
+                        return Align(
+                            alignment: Alignment.center,
+
+                            child: Container(child: Text('No documents found')));
+                      }
+                      else if (snapshot.hasData || snapshot.data != null) {
                         return GridView.builder(
                           itemCount: snapshot.data.docs.length,
                           gridDelegate:
@@ -868,15 +866,13 @@ class _OrderScreenState extends State<OrderScreen> {
                         ),
                       );
                     }),
-
-
               ),
               const SizedBox(
                 height: 15,
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                child:  Container(
+                child: Container(
                   height: 50.0,
                   child: GestureDetector(
                     onTap: () {},
@@ -915,7 +911,7 @@ class _OrderScreenState extends State<OrderScreen> {
                   ),
                 ),
               ),
-              const  SizedBox(
+              const SizedBox(
                 height: 25,
               ),
               Container(
@@ -972,7 +968,7 @@ class _OrderScreenState extends State<OrderScreen> {
                               child: Container(
                                 height: 150,
                                 width: 130,
-                                decoration:const  BoxDecoration(
+                                decoration: const BoxDecoration(
                                     image: DecorationImage(
                                         fit: BoxFit.fill,
                                         image: AssetImage("assets/pic2.png"))),
@@ -996,7 +992,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                     alignment: Alignment.center,
                                     child: Text(
                                       restaurantList[0].rating,
-                                      style:const TextStyle(
+                                      style: const TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -1013,7 +1009,7 @@ class _OrderScreenState extends State<OrderScreen> {
                                   const SizedBox(
                                     height: 10,
                                   ),
-                                  Row(children:const [
+                                  Row(children: const [
                                     SizedBox(
                                       width: 20,
                                     ),
@@ -1278,7 +1274,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       width: size.width / 1.2,
                       child: Text(
                         "${restaurantList[0].locations}   \t\t\t\t\t\t\t\t\t\t\t\t\t\t  ${restaurantList[0].price} for one",
-                        style:const TextStyle(
+                        style: const TextStyle(
                           fontSize: 12.9,
                           fontWeight: FontWeight.w500,
                         ),
@@ -1347,8 +1343,8 @@ class _OrderScreenState extends State<OrderScreen> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                            builder: (context) =>
-                                                ChildCategory(documentId: DocID)),
+                                            builder: (context) => ChildCategory(
+                                                documentId: DocID)),
                                       );
                                       print("DOCID: $DocID}");
                                     },
@@ -1403,8 +1399,6 @@ class _OrderScreenState extends State<OrderScreen> {
                             ),
                           );
                         }),
-
-
                   ),
                 ],
               ),
@@ -1592,14 +1586,17 @@ class _OrderScreenState extends State<OrderScreen> {
           ),
           Expanded(
             child: TextField(
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.black),
+              style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black),
               onChanged: (value) {
                 // placesAutoComplete(value);
                 address = value;
               },
               controller: locationController,
               readOnly: true,
-              onTap: (){
+              onTap: () {
                 _determinePosition();
                 showModalBottomSheet(
                   isScrollControlled: true,
@@ -1672,148 +1669,147 @@ class _OrderScreenState extends State<OrderScreen> {
   // }
 
   Widget locationBottomSheet(BuildContext context) => makeDismissible(
-    context,
-    child: DraggableScrollableSheet(
-      initialChildSize: 0.95,
-      minChildSize: 0.3,
-      builder: (context, scrollController) => Padding(
-        padding: MediaQuery.of(context).viewInsets,
-        child: Container(
-            decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius:
-                BorderRadius.vertical(top: Radius.circular(20))),
-            child: Column(
-              children: [
-                Container(
-                  padding: EdgeInsets.all(10),
-                  width: 170,
-                  child: const Divider(
-                    height: 4,
-                    thickness: 4,
-                    color: Colors.black38,
-                  ),
-                ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children:  [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5.0,left: 16),
-                      child: CircleAvatar(
-                        backgroundColor: Colors.transparent,
-                        child: SvgPicture.asset(
-                          "assets/icons/location.svg",
-                          height: 16,
-                          width: 16,
-                          color: Color(0xFF585858),
+        context,
+        child: DraggableScrollableSheet(
+          initialChildSize: 0.95,
+          minChildSize: 0.3,
+          builder: (context, scrollController) => Padding(
+            padding: MediaQuery.of(context).viewInsets,
+            child: Container(
+                decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(20))),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(10),
+                      width: 170,
+                      child: const Divider(
+                        height: 4,
+                        thickness: 4,
+                        color: Colors.black38,
+                      ),
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5.0, left: 16),
+                          child: CircleAvatar(
+                            backgroundColor: Colors.transparent,
+                            child: SvgPicture.asset(
+                              "assets/icons/location.svg",
+                              height: 16,
+                              width: 16,
+                              color: Color(0xFF585858),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Text(
-                        "Set Location",
-                        style: TextStyle(color: Colors.black, fontSize: 20),
-                      ),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8.0,right: 16),
-                      child: CircleAvatar(
-                        backgroundColor: secondaryColor10LightTheme,
-                        child: IconButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
-                          icon: const Icon(Icons.close, color: Colors.black),
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Text(
+                            "Set Location",
+                            style: TextStyle(color: Colors.black, fontSize: 20),
+                          ),
                         ),
-                      ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0, right: 16),
+                          child: CircleAvatar(
+                            backgroundColor: secondaryColor10LightTheme,
+                            child: IconButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              icon:
+                                  const Icon(Icons.close, color: Colors.black),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(
-                      right: 20.0, left: 20.0, top: 6.0),
-                  child: Column(
-                    children: [
-                      Form(
-                        child: Padding(
-                          padding: const EdgeInsets.all(defaultPadding),
-                          child: TextFormField(
-                            onChanged: (value) {
-                              setState(() {
-                                isLoading = true;
-                              });
-                            },
-                            controller: name,
-                            // onChanged: (value) {
-                            //   // placesAutoComplete(value);
-                            //   // address = value;
-                            // },
-                            // controller: addressController,
-                            textInputAction: TextInputAction.search,
-                            decoration: InputDecoration(
-                              hintText: "Search your location",
-                              prefixIcon: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                child: SvgPicture.asset(
-                                  "atxssets/icons/location_pin.svg",
-                                  color: secondaryColor40LightTheme,
+                    Padding(
+                      padding: const EdgeInsets.only(
+                          right: 20.0, left: 20.0, top: 6.0),
+                      child: Column(
+                        children: [
+                          Form(
+                            child: Padding(
+                              padding: const EdgeInsets.all(defaultPadding),
+                              child: TextFormField(
+                                onChanged: (value) {
+                                  setState(() {
+                                    isLoading = true;
+                                  });
+                                },
+                                controller: name,
+                                // onChanged: (value) {
+                                //   // placesAutoComplete(value);
+                                //   // address = value;
+                                // },
+                                // controller: addressController,
+                                textInputAction: TextInputAction.search,
+                                decoration: InputDecoration(
+                                  hintText: "Search your location",
+                                  prefixIcon: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    child: SvgPicture.asset(
+                                      "atxssets/icons/location_pin.svg",
+                                      color: secondaryColor40LightTheme,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                      const Divider(
-                        height: 4,
-                        thickness: 4,
-                        color: secondaryColor5LightTheme,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(defaultPadding),
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-
-                            getLatLong();
-                            Navigator.pop(context);
-
-                            // placesAutoComplete("Dubai");
-                            print("Address $address");
-                          },
-                          icon: SvgPicture.asset(
-                            "assets/icons/location.svg",
-                            height: 16,
+                          const Divider(
+                            height: 4,
+                            thickness: 4,
+                            color: secondaryColor5LightTheme,
                           ),
-                          label: const Text("Use my Current Location"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: secondaryColor10LightTheme,
-                            foregroundColor: textColorLightTheme,
-                            elevation: 0,
-                            fixedSize: const Size(double.infinity, 40),
-                            shape: const RoundedRectangleBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(10)),
+                          Padding(
+                            padding: const EdgeInsets.all(defaultPadding),
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                getLatLong();
+                                Navigator.pop(context);
+
+                                // placesAutoComplete("Dubai");
+                                print("Address $address");
+                              },
+                              icon: SvgPicture.asset(
+                                "assets/icons/location.svg",
+                                height: 16,
+                              ),
+                              label: const Text("Use my Current Location"),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: secondaryColor10LightTheme,
+                                foregroundColor: textColorLightTheme,
+                                elevation: 0,
+                                fixedSize: const Size(double.infinity, 40),
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                      const Divider(
-                        height: 4,
-                        thickness: 4,
-                        color: secondaryColor5LightTheme,
-                      ),
-                      Container(
-
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: (_predictions ?? [])
-                              .map(_buildPredictionItem)
-                              .toList(growable: false),
-
-                        ),
-                      ),
+                          const Divider(
+                            height: 4,
+                            thickness: 4,
+                            color: secondaryColor5LightTheme,
+                          ),
+                          Container(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: (_predictions ?? [])
+                                  .map(_buildPredictionItem)
+                                  .toList(growable: false),
+                            ),
+                          ),
                           // Container(
                           //   height: MediaQuery.of(context).size.height * 0.2,
                           //
@@ -1837,16 +1833,14 @@ class _OrderScreenState extends State<OrderScreen> {
                           //   //   ),
                           //   // ),
                           // ),
-
-                    ],
-                  ),
-                ),
-
-              ],
-            )),
-      ),
-    ),
-  );
+                        ],
+                      ),
+                    ),
+                  ],
+                )),
+          ),
+        ),
+      );
 
   Future<Position> _determinePosition() async {
     bool serviceEnabled;
@@ -1886,8 +1880,6 @@ class _OrderScreenState extends State<OrderScreen> {
         desiredAccuracy: LocationAccuracy.high);
   }
 
-
-
   getLatLong() {
     Future<Position> data = _determinePosition();
     data.then((value) {
@@ -1910,7 +1902,6 @@ class _OrderScreenState extends State<OrderScreen> {
       address = "${placemarks[0].locality} ${placemarks[0].country}";
 
       locationController.text = address.toString();
-
     });
 
     for (int i = 0; i < placemarks.length; i++) {
