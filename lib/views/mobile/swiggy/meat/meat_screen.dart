@@ -20,7 +20,6 @@ import 'package:service_provider/constant.dart';
 ScrollController listScrollController = ScrollController();
 List<String> childCategoryImageList = [];
 
-
 class MeatScreen extends StatefulWidget {
   const MeatScreen({Key key}) : super(key: key);
 
@@ -29,20 +28,18 @@ class MeatScreen extends StatefulWidget {
 }
 
 class _MeatScreenState extends State<MeatScreen> {
-
-
   @override
   void initState() {
-
     super.initState();
     _fetchbannerImageList123();
-
   }
+
   void _fetchbannerImageList123() async {
-    await FirebaseFirestore.instance.collection('child_category').get().then((value) {
+    await FirebaseFirestore.instance.collection('child_category').get().then(
+        (value) {
       setState(() {
         childCategoryImageList = List.generate(value.size, (index) {
-          return value.docs[index].data()['slider'].toString();
+          return value.docs[index].data()['image'].toString();
         });
       });
       // all.add(images);
@@ -170,14 +167,13 @@ class _SearchView extends StatelessWidget {
 }
 
 class _MeatOfferBannerView extends StatelessWidget {
-  
   // final List<String> images = [
   //   'assets/banner1.jpeg',
   //   'assets/banner2.jpeg',
   //   'assets/banner1.jpeg',
   //   'assets/banner2.jpeg',
   // ];
-  
+  String DocID;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -186,21 +182,39 @@ class _MeatOfferBannerView extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10.0),
       ),
-      child: Swiper(
-        itemHeight: 150,
-        duration: 500,
-        itemWidth: double.infinity,
-        pagination: const SwiperPagination(),
-        itemCount: childCategoryImageList.length,
-        itemBuilder: (BuildContext context, int index) =>
-            Image.network(
-              childCategoryImageList[index],
-          fit: BoxFit.fill,
-        ),
-        autoplay: true,
-        viewportFraction: 1.0,
-        scale: 0.9,
-      ),
+      child: StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection("child_category")
+              .where('subCategoryId', isEqualTo: DocID)
+              .snapshots(),
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return const Text('Something went wrong');
+            } else if (snapshot.hasData || snapshot.data != null) {
+              return   Swiper(
+                itemHeight: 150,
+                duration: 500,
+                itemWidth: double.infinity,
+                pagination: const SwiperPagination(),
+                itemCount: childCategoryImageList.length,
+                itemBuilder: (BuildContext context, int index) => Image.network(
+                  childCategoryImageList[index],
+                  fit: BoxFit.fill,
+                ),
+                autoplay: true,
+                viewportFraction: 1.0,
+                scale: 0.9,
+              );
+            }
+            return const Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  Colors.black,
+                ),
+              ),
+            );
+          }),
+
     );
   }
 }
